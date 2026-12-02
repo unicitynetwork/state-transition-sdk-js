@@ -6,9 +6,14 @@ by the Go server (package A) and consumed by the JS SDK (B) and the Rust SDK / r
 which copy them byte-for-byte into their own test data and check the checksums below.
 
 Source: aggregator-go `origin/non-inclusion` @ `a352752144ec40ae5ab8b2daf1c324013dca8213`
-(the base of the `long-poll` integration branch). `echo.json` was revised on aggregator-go `main`
-@ `4e09b47` (invalid-`waitMs` echo ruling of 2026-11-02, "revision 4"; the sha256 above is the
-revised file). `params.json`, `capability.json` and `golden/` are unchanged by that revision. JS compatibility baseline: npm
+(the base of the `long-poll` integration branch). `echo.json` revision 4 (invalid-`waitMs` echo ruling of 2026-11-02) was made on top of aggregator-go
+`main` @ `4e09b47`, the implementation base, which still has the previous `echo.json`; the source
+of revision 4 is aggregator-go PR #271 (later its merge commit). The sha256 below is the revised
+file. `params.json`, `capability.json` and `golden/` are unchanged by that revision. A later revision
+of `golden/v2-nowait.json` adds `recordBlockNumber` to its two included-with-status answers (see
+`docs/proof-status.md`); every request and every proof string is unchanged, and the sha256 below is
+the revised file.
+JS compatibility baseline: npm
 `@unicitylabs/state-transition-sdk@3.0.1`, tag `v3.0.1` @ `f5f0737306901215860aa920a6ab570b699efba8`.
 
 ## Files
@@ -18,7 +23,7 @@ revised file). `params.json`, `capability.json` and `golden/` are unchanged by t
 | `params.json` | 4558bd8047b6fb5f0a00c84a167a0fa8f678c4dd325880e3036c3b033b48cb5e |
 | `echo.json` | a9dad238857c6953b3f65b5c8680cd8dda2786bccb85a6c633b47644b6c4cd86 |
 | `capability.json` | b00701917858d6e2671bec24b9f917de5bb53f4303bdeb6e6795b343ca379c35 |
-| `golden/v2-nowait.json` | 62305006cdf18995f8a02b54863468713f905f09ee2f1eb330f530679b1f35a7 |
+| `golden/v2-nowait.json` | 0f222e367cad1c88ef1023ba06f44097614755182487bcf32796675077166784 |
 | `golden/batch-nowait.json` | 5c36869bef6c9298ed9323b3bc606029ba69690936aa0311a0c6b56136fb331e |
 
 `go test ./pkg/api -run TestLongPollFixtures` fails if a file and this table disagree; after an
