@@ -144,6 +144,13 @@ describe('CborDeserializer', () => {
     expect(() => CborDeserializer.decodeArray(HexConverter.decode('F6'))).toThrow('Major type mismatch');
     expect(() => CborDeserializer.decodeArray(HexConverter.decode('9E'))).toThrow('Reserved additional information 30');
     expect(() => CborDeserializer.decodeArray(HexConverter.decode('80F6'))).toThrow('Expected end of data');
+
+    // Oversized declared length with expectedLength or maxLength rejects before reading elements.
+    const largeHeader = new Uint8Array([0x9a, 0x00, 0x0f, 0x42, 0x40]); // array(1_000_000) with no elements
+    expect(() => CborDeserializer.decodeArray(largeHeader, 3)).toThrow('Expected array length 3, got 1000000.');
+    expect(() => CborDeserializer.decodeArray(largeHeader, null, 100)).toThrow(
+      'Array length 1000000 exceeds maximum 100.',
+    );
   });
 
   it('should reject non-minimal big integer encodings', () => {

@@ -22,23 +22,32 @@ export class CborDeserializer {
    *
    * @param {Uint8Array} data CBOR bytes.
    * @param {number|null} expectedLength If set, throws when the array has a different length.
+   * @param {number|null} maxLength If set, throws when the array exceeds this length.
    * @returns {Uint8Array[]} CBOR bytes of each element.
-   * @throws {CborError} On wrong length or trailing bytes.
+   * @throws {CborError} On wrong length, exceeding maxLength, or trailing bytes.
    */
-  public static decodeArray(data: Uint8Array, expectedLength: number | null = null): Uint8Array[] {
+  public static decodeArray(
+    data: Uint8Array,
+    expectedLength: number | null = null,
+    maxLength: number | null = null,
+  ): Uint8Array[] {
     const reader = new CborReader(data);
     const length = reader.readLength(MajorType.ARRAY);
     if (length > 0xffffffff) {
       throw new CborError('Array too long.');
     }
 
+    if (expectedLength !== null && expectedLength !== Number(length)) {
+      throw new CborError(`Expected array length ${expectedLength}, got ${length}.`);
+    }
+
+    if (maxLength !== null && Number(length) > maxLength) {
+      throw new CborError(`Array length ${length} exceeds maximum ${maxLength}.`);
+    }
+
     const result: Uint8Array[] = [];
     for (let i = 0; i < length; i++) {
       result.push(reader.readRawCbor());
-    }
-
-    if (expectedLength !== null && expectedLength !== result.length) {
-      throw new CborError(`Expected array length ${expectedLength}, got ${result.length}.`);
     }
 
     reader.assertExhausted();
